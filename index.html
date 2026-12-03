@@ -6,26 +6,36 @@
     <title>Art et Résistance</title>
     <link rel="stylesheet" href="style.css">
     <style>
+        html {
+            scroll-behavior: smooth;
+            scroll-snap-type: y proximity; /* mets "mandatory" pour que ça s'accroche à chaque page */
+            scroll-padding-top: var(--header-h, 0px);
+        }
+
+        /* Le menu reste en haut pendant le scroll */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        /* Toutes les pages sont visibles et s'enchaînent verticalement */
         .page-section {
-            display: none;
-            flex: 1;
-            width: 100%;
-            position: relative;
+            display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
+            position: relative;
+            width: 100%;
+            min-height: calc(100vh - var(--header-h, 0px));
             padding: 40px 5%;
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
+            scroll-snap-align: start;
         }
 
-        /* La section active s'affiche */
-        .page-section.active-page {
-            display: flex;
-        }
-
-        /* Voile coloré de fond identique au précédent */
+        /* Voile coloré de fond */
         .page-section::before {
             content: "";
             position: absolute;
@@ -47,20 +57,20 @@
 
     <header>
         <div class="logo">
-            <a href="#" onclick="changerPage('accueil')">ART ET<br>RESISTANCE</a>
+            <a href="#accueil">ART ET<br>RESISTANCE</a>
         </div>
         <nav>
             <ul>
-                <li><a href="#" onclick="changerPage('accueil')" id="nav-accueil" class="active">ACCUEIL</a></li>
-                <li><a href="#" onclick="changerPage('explorer')" id="nav-explorer">EXPLORER</a></li>
-                <li><a href="#" onclick="changerPage('expo')" id="nav-expo">EXPO TEMPORAIRE</a></li>
-                <li><a href="#" onclick="changerPage('apropos')" id="nav-apropos">A PROPOS</a></li>
+                <li><a href="#accueil" id="nav-accueil" class="active">ACCUEIL</a></li>
+                <li><a href="#explorer" id="nav-explorer">EXPLORER</a></li>
+                <li><a href="#expo" id="nav-expo">EXPO TEMPORAIRE</a></li>
+                <li><a href="#apropos" id="nav-apropos">A PROPOS</a></li>
             </ul>
         </nav>
     </header>
 
     <!-- PAGE 1 : ACCUEIL -->
-    <section id="accueil" class="page-section active-page bg-accueil">
+    <section id="accueil" class="page-section bg-accueil">
         <p class="hero-texte">
             Découvrez l’art engagé, où chaque œuvre donne une<br>
             voix au peuple et témoigne de ses luttes.
@@ -115,30 +125,36 @@
                 <p>RESEAUX SOCIAUX : @artetresistance</p>
             </div>
             <div class="presentation-galerie">
-                <p>Fondée en 2022, Art et Résistance est une galerie engagée qui explore les liens entre l'art, la politique et les luttes populaires...</p>
-                <p>Notre galerie propose une exposition permanente, ainsi que des expositions temporaires...</p>
-                <p>Art et Résistance est un lieu de découverte et de réflexion...</p>
-            </div>
+    <p>Fondée en 2022, Art et Résistance est une galerie engagée qui explore les liens entre l’art, la politique et les luttes populaires. Nous défendons une conviction : l’art est politique et émancipateur. Il dénonce les injustices, conteste les pouvoirs et donne une voix aux citoyens. À travers la peinture, la photographie, les affiches militantes et le street art, nous mettons en lumière les résistances artistiques en Europe.</p>
+    <p>Notre galerie propose une exposition permanente, ainsi que des expositions temporaires consacrées aux artistes engagés et aux enjeux contemporains.</p>
+    <p>Art et Résistance est un lieu de découverte et de réflexion où l’art devient un moyen d’expression, de liberté et de contestation.</p>
+</div>
         </div>
     </section>
 
-    <!-- Petit script JavaScript pour changer de page sans recharger -->
     <script>
-        function changerPage(pageId) {
-            // Cache toutes les sections
-            document.querySelectorAll('.page-section').forEach(sec => {
-                sec.classList.remove('active-page');
-            });
-            // Retire la classe active de tous les liens du menu
-            document.querySelectorAll('nav a').forEach(link => {
-                link.classList.remove('active');
-            });
+        const header = document.querySelector('header');
+        const sections = document.querySelectorAll('.page-section');
+        const liens = document.querySelectorAll('nav a');
 
-            // Affiche la section choisie
-            document.getElementById(pageId).classList.add('active-page');
-            // Met en surbrillance le lien cliqué
-            document.getElementById('nav-' + pageId).classList.add('active');
+        // Hauteur du menu, pour que les pages ne passent pas dessous
+        function majHauteurHeader() {
+            document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
         }
+        majHauteurHeader();
+        window.addEventListener('resize', majHauteurHeader);
+
+        // Met en surbrillance l'onglet de la page affichée pendant le scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    liens.forEach(l => l.classList.remove('active'));
+                    document.getElementById('nav-' + entry.target.id).classList.add('active');
+                }
+            });
+        }, { rootMargin: '-45% 0px -45% 0px' });
+
+        sections.forEach(sec => observer.observe(sec));
     </script>
 </body>
 </html>
