@@ -60,46 +60,22 @@ nav a {
     font-size: 1.05rem;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transition: transform 0.2s ease;
     display: inline-block;
 }
 
+/* Survol et page active : soulignement (pas de baisse d'opacité, pour garder le contraste) */
 nav a:hover,
 nav a.active {
-    opacity: 0.75;
     transform: translateY(-2px);
+    text-decoration: underline;
+    text-underline-offset: 6px;
 }
 
-/* --- CONTENEUR PRINCIPAL & ARRIÈRE-PLANS --- */
+/* --- CONTENEUR PRINCIPAL --- */
+/* Le fond, le voile et le centrage sont gérés par .page-section (dans index.html) */
 main {
     flex: 1;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 40px 5%;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-/* Voile coloré par-dessus la photo de fond */
-main::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        rgba(38, 38, 25, 0.78),
-        rgba(182, 195, 14, 0.18)
-    );
-    z-index: 1;
-}
-
-/* Assure que le contenu passe au-dessus du filtre de fond */
-main > * {
-    position: relative;
-    z-index: 2;
 }
 
 /* Image de fond spécifique à l'accueil */
@@ -241,5 +217,12 @@ main > * {
     .conteneur-apropos {
         grid-template-columns: 1fr;
         gap: 40px;
+    }
+}
+
+/* --- ACCESSIBILITÉ : pas d'animation de survol si l'utilisateur les a désactivées --- */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
     }
 }
